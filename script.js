@@ -1,7 +1,7 @@
 /* My Memories gallery
    Add your Supabase Project URL and Publishable key below.
    Never put a Supabase secret/service_role key in browser code. */
-const SUPABASE_URL = "https://zxmgzkzkiiqevfjffxly.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://zxmgzkzkiiqevfjffxly.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_bsbVL5ubWMY4jfRS9NXKGw_reiPrABW";
 const BUCKET = "photos";
 
