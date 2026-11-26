@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>My Memories | Photo & Video Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+  <main id="authView" class="auth-shell">
+    <section class="auth-art">
+      <div class="brand"><span class="brand-mark">✦</span> MY MEMORIES</div>
+      <div class="auth-art-copy">
+        <span class="eyebrow">YOUR LIFE, BEAUTIFULLY KEPT</span>
+        <h1>Every picture<br>has a <em>story.</em></h1>
+        <p>A private place for your photos, videos and the people who matter.</p>
+      </div>
+      <div class="art-note">Collect moments. Keep them close.</div>
+    </section>
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="mobile-brand brand"><span class="brand-mark">✦</span> MY MEMORIES</div>
+        <span class="eyebrow">WELCOME</span>
+        <h2 id="authTitle">Sign in to your gallery</h2>
+        <p class="muted" id="authSubtitle">Your memories are waiting for you.</p>
+        <form id="authForm">
+          <label>Email address<input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+          <label>Password<input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required></label>
+          <label id="confirmWrap" class="hidden">Confirm password<input id="authConfirm" type="password" autocomplete="new-password" minlength="6" placeholder="Repeat your password"></label>
+          <button id="authSubmit" class="btn primary full" type="submit">Sign in <span>→</span></button>
+        </form>
+        <div class="auth-links"><button id="toggleAuth" class="text-button">Create an account</button><button id="forgotPassword" class="text-button">Forgot password?</button></div>
+        <p class="tiny muted">Only invited people should create accounts if your gallery is intended to be private.</p>
+      </div>
+    </section>
+  </main>
+
+  <main id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">✦</span> MY MEMORIES</a>
+      <div class="side-label">LIBRARY</div>
+      <button class="nav-item active" data-view="private"><span>▦</span> My private gallery</button>
+      <button class="nav-item" data-view="shared"><span>◎</span> Shared gallery</button>
+      <button class="nav-item" data-view="favorites"><span>♡</span> Favourites</button>
+      <div class="sidebar-bottom">
+        <div class="user-chip"><div class="avatar" id="userAvatar">M</div><div class="user-meta"><strong id="userEmail">Signed in</strong><small>Gallery member</small></div></div>
+        <button id="signOut" class="nav-item signout"><span>↪</span> Sign out</button>
+      </div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar">
+        <div><div class="eyebrow" id="sectionEyebrow">YOUR PERSONAL SPACE</div><h1 id="pageTitle">My private gallery</h1></div>
+        <div class="top-actions"><button id="newAlbum" class="btn secondary">＋ New album</button><label class="btn primary upload-btn">＋ Upload memories<input id="fileInput" type="file" accept="image/*,video/*" multiple hidden></label></div>
+      </header>
+      <div class="toolbar">
+        <div class="searchbox"><span>⌕</span><input id="searchInput" type="search" placeholder="Search photos and albums..."></div>
+        <select id="sortSelect" aria-label="Sort photos"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name A–Z</option></select>
+        <select id="albumFilter" aria-label="Filter by album"><option value="">All albums</option></select>
+      </div>
+      <section id="sharedTools" class="shared-tools hidden">
+        <div><strong>Shared with your circle</strong><p class="muted">Create a shared space or join one using an invite code.</p></div>
+        <div class="share-actions"><button id="createShared" class="btn secondary">Create shared space</button><div class="join-inline"><input id="inviteCode" placeholder="Invite code"><button id="joinShared" class="btn primary">Join</button></div></div>
+      </section>
+      <section id="albumSection" class="album-section">
+        <div class="section-heading"><h2>Albums</h2><span id="albumCount" class="muted"></span></div>
+        <div id="albumGrid" class="album-grid"></div>
+      </section>
+      <section class="media-section">
+        <div class="section-heading"><h2 id="mediaHeading">All memories</h2><span id="mediaCount" class="muted"></span></div>
+        <div id="mediaGrid" class="media-grid"></div>
+        <div id="emptyState" class="empty-state hidden"><div class="empty-icon">✧</div><h3>No memories here yet</h3><p>Upload your first photo or video to get started.</p></div>
+      </section>
+      <footer>Made for the moments you want to keep.</footer>
+    </section>
+  </main>
+
+  <dialog id="albumDialog" class="modal">
+    <form method="dialog" id="albumForm"><div class="modal-head"><div><span class="eyebrow">ORGANISE YOUR MEMORIES</span><h2>Create an album</h2></div><button class="icon-button" value="cancel" aria-label="Close">×</button></div>
+      <label>Album name<input id="albumName" maxlength="60" placeholder="e.g. Family holidays" required></label>
+      <div class="modal-actions"><button class="btn secondary" value="cancel">Cancel</button><button class="btn primary" id="saveAlbum" value="default">Create album</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="lightbox" class="lightbox">
+    <button id="closeLightbox" class="lightbox-close" aria-label="Close">×</button>
+    <div id="lightboxContent"></div>
+    <div id="lightboxCaption" class="lightbox-caption"></div>
+  </dialog>
+</body>
+</html>
